@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2FA Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: #f0f2f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 350px;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .generated-code {
+            font-size: 24px;
+            letter-spacing: 3px;
+            margin: 15px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .status {
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        .active {
+            background: #e6f7ee;
+            color: #28a745;
+        }
+        .expired {
+            background: #fee;
+            color: #dc3545;
+        }
+        .timer {
+            margin: 15px 0;
+            color: #666;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #0069d9;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success {
+            background: #d4edda;
+            color: #28a745;
+        }
+        .error {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Login with 2FA</h1>
+        <p>A 6-digit verification code has been sent.</p>
+        
+        <div id="generatedCode" class="generated-code"></div>
+        <div id="codeStatus" class="status active">Status: Active</div>
+        <div id="timer" class="timer">Code expires in: 30 seconds</div>
+        
+        <input type="text" id="codeInput" placeholder="Enter the code above" maxlength="6">
+        <button id="verifyBtn">Verify Code</button>
+        
+        <p>Powered by MOHAMMED ALISMAIL</p>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        const codeStatus = document.getElementById('codeStatus');
+        const timerDisplay = document.getElementById('timer');
+        const codeInput = document.getElementById('codeInput');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const resultDiv = document.getElementById('result');
+        const generatedCodeDisplay = document.getElementById('generatedCode');
+
+        let verificationCode = '';
+        let timeLeft = 30;
+        let timer = null;
+        let isExpired = false;
+
+        function generateCode() {
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += Math.floor(Math.random() * 10);
+            }
+            return code;
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = `Code expires in: ${timeLeft} seconds`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    isExpired = true;
+                    codeStatus.textContent = 'Status: Expired';
+                    codeStatus.className = 'status expired';
+                    generatedCodeDisplay.textContent = 'XXXXXX';
+                }
+            }, 1000);
+        }
+
+        function verifyCode() {
+            const userInput = codeInput.value.trim();
+            
+            if (!userInput) {
+                resultDiv.textContent = '✘ Please enter verification code';
+                resultDiv.className = 'result error';
+                return;
+            }
+
+            if (userInput.length !== 6) {
+                resultDiv.textContent = '✘ Code must be 6 digits';
+                resultDiv.className = 'result error';
+                return;
+            }
+
+            if (isExpired) {
+                resultDiv.textContent = '✘ Verification code expired';
+                resultDiv.className = 'result error';
+                return;
+            }
+            
+            if (userInput === verificationCode) {
+                resultDiv.textContent = 'Code Successfully! ✔';
+                resultDiv.className = 'result success';
+                clearInterval(timer);
+                verifyBtn.disabled = true;
+            } else {
+                resultDiv.textContent = 'Incorrect code ✘';
+                resultDiv.className = 'result error';
+            }
+        }
+
+        verificationCode = generateCode();
+        generatedCodeDisplay.textContent = verificationCode;
+        startTimer();
+        
+        verifyBtn.addEventListener('click', verifyCode);
+        
+        codeInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        
+        codeInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifyCode();
+            }
+        });
+    </script>
+
+</body>
+</html>
